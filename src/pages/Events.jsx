@@ -4,12 +4,16 @@ import EventModal from "../components/EventModal";
 import { isCollegeEmail, sendMail } from "../utils/email";
 import { readList, writeList } from "../utils/storage";
 import { makeTicketId } from "../utils/ticket";
+import { useAppContext } from "../context/AppContext";
 
 const REGISTRATIONS_KEY = "campusxRegistrations";
 
-function Events({ user }) {
+function Events() {
+  const { user } = useAppContext();
+
   const isAdmin = user?.role === "admin";
   const [selectedEvent, setSelectedEvent] = useState(null);
+
   const [registrations, setRegistrations] = useState(() =>
     readList(REGISTRATIONS_KEY)
   );
@@ -20,11 +24,17 @@ function Events({ user }) {
 
   function myRegistrationFor(event) {
     if (!user || isAdmin) return null;
-    return registrationsFor(event).find((item) => item.username === user.username);
+
+    return registrationsFor(event).find(
+      (item) => item.username === user.username
+    );
   }
 
   function seatsLeft(event) {
-    const taken = registrations.filter((item) => item.eventId === event.id);
+    const taken = registrations.filter(
+      (item) => item.eventId === event.id
+    );
+
     return event.seats - taken.length;
   }
 
@@ -32,7 +42,10 @@ function Events({ user }) {
     const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
 
-    if (!cleanName) return { error: "Please enter your name." };
+    if (!cleanName) {
+      return { error: "Please enter your name." };
+    }
+
     if (!isCollegeEmail(cleanEmail)) {
       return { error: "Please use your @chitkara.edu.in email." };
     }
@@ -40,8 +53,14 @@ function Events({ user }) {
     const alreadyRegistered = registrationsFor(event).some(
       (item) => item.email === cleanEmail
     );
-    if (alreadyRegistered) return { error: "This email is already registered." };
-    if (seatsLeft(event) <= 0) return { error: "Sorry, all seats are taken." };
+
+    if (alreadyRegistered) {
+      return { error: "This email is already registered." };
+    }
+
+    if (seatsLeft(event) <= 0) {
+      return { error: "Sorry, all seats are taken." };
+    }
 
     const registration = {
       eventId: event.id,
@@ -53,6 +72,7 @@ function Events({ user }) {
     };
 
     const updated = [...registrations, registration];
+
     setRegistrations(updated);
     writeList(REGISTRATIONS_KEY, updated);
 
@@ -86,6 +106,7 @@ function Events({ user }) {
             <div className="event-media">
               <img src={event.image} alt={event.title} />
               <span className="event-tag">{event.tag}</span>
+
               <div className="event-date">
                 <span className="day">{event.day}</span>
                 <span className="month">{event.month}</span>
@@ -95,6 +116,7 @@ function Events({ user }) {
             <div className="event-body">
               <h3>{event.title}</h3>
               <p>{event.description}</p>
+
               <div className="event-meta">
                 <span>
                   Hosted by <strong>{event.host}</strong>
@@ -132,7 +154,11 @@ function Events({ user }) {
                     : "Event full"}
                 </button>
 
-                <span className={left <= 5 ? "seat-pill seat-low" : "seat-pill"}>
+                <span
+                  className={
+                    left <= 5 ? "seat-pill seat-low" : "seat-pill"
+                  }
+                >
                   {isAdmin
                     ? `${registrationsFor(event).length} registered · ${left} seats left`
                     : left > 0
@@ -150,8 +176,12 @@ function Events({ user }) {
         user={user}
         isAdmin={isAdmin}
         seatsLeft={selectedEvent ? seatsLeft(selectedEvent) : 0}
-        registrations={selectedEvent ? registrationsFor(selectedEvent) : []}
-        myRegistration={selectedEvent ? myRegistrationFor(selectedEvent) : null}
+        registrations={
+          selectedEvent ? registrationsFor(selectedEvent) : []
+        }
+        myRegistration={
+          selectedEvent ? myRegistrationFor(selectedEvent) : null
+        }
         onRegister={registerForEvent}
         onClose={() => setSelectedEvent(null)}
       />

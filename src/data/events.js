@@ -1,6 +1,32 @@
 // All event data lives here. Edit this file to add, remove, or update events.
 const events = [
   {
+    id: "dj-night-beats-chitkara",
+    tag: "MUSIC NIGHT",
+    day: "17",
+    month: "DEC",
+    title: "DJ Night: Beats of Chitkara",
+    description: "An energetic campus music night with DJ sets, student performances and a shared dance floor. Register to reserve your entry.",
+    host: "CampusX Student Community",
+    location: "Main Ground",
+    seats: 120,
+    internal: { clubHead: "Student Affairs", organizer: "CampusX Events Team", chiefGuest: "To be announced", startTime: "07:00 PM", guestEntryTime: "06:30 PM", endTime: "10:00 PM", nextEvent: "Winter Campus Fest" },
+    image: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=900&q=80",
+  },
+  {
+    id: "campus-code-meetup",
+    tag: "TECH WORKSHOP",
+    day: "20",
+    month: "DEC",
+    title: "Campus Code Meetup",
+    description: "A beginner-friendly coding meetup with mini demos, team problem-solving and project discussions.",
+    host: "Bits 'n' Bytes — Computer Society",
+    location: "CS Lab Block",
+    seats: 45,
+    internal: { clubHead: "Bits 'n' Bytes", organizer: "Student Tech Team", chiefGuest: "To be announced", startTime: "11:00 AM", guestEntryTime: "10:45 AM", endTime: "02:00 PM", nextEvent: "Web Build Sprint" },
+    image: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=900&q=80",
+  },
+  {
     id: "giddha-fest-prelims",
     tag: "DANCE PRELIMS",
     day: "21",
