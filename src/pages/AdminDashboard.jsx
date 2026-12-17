@@ -10,6 +10,8 @@ function AdminDashboard() {
   const [requests, setRequests] = useState(() => readList(REQUESTS_KEY));
   const [mailLog, setMailLog] = useState(() => getMailLog());
   const [filter, setFilter] = useState("All");
+  const [membershipRequests, setMembershipRequests] = useState(() => readList("campusxMembershipRequests"));
+  const [activeTab, setActiveTab] = useState("clubs");
 
   function mailTextFor(request, status) {
     if (status === "Approved") {
@@ -41,6 +43,13 @@ function AdminDashboard() {
     setMailLog(getMailLog());
   }
 
+  function updateMembership(request, status) {
+    const updated = membershipRequests.map((item) => item.id === request.id ? { ...item, status, reviewedAt: new Date().toLocaleString() } : item);
+    setMembershipRequests(updated);
+    writeList("campusxMembershipRequests", updated);
+  }
+
+  const visibleMemberships = membershipRequests.filter((item) => filter === "All" || item.status === filter);
   const visible = requests.filter(
     (item) => filter === "All" || item.status === filter
   );
@@ -84,6 +93,12 @@ function AdminDashboard() {
         </div>
       </div>
 
+      <div className="admin-tabs">
+        <button className={activeTab === "clubs" ? "active" : ""} onClick={() => setActiveTab("clubs")}>New club applications ({requests.length})</button>
+        <button className={activeTab === "members" ? "active" : ""} onClick={() => setActiveTab("members")}>Join club requests ({membershipRequests.length})</button>
+      </div>
+
+      {activeTab === "clubs" && <>
       <div className="requests-heading">
         <div>
           <h2>Club applications</h2>
@@ -167,6 +182,11 @@ function AdminDashboard() {
         </div>
       )}
 
+      </>}
+      {activeTab === "members" && <section className="membership-admin-section">
+        <div className="requests-heading"><div><h2>Membership requests</h2><p>Approve or decline student requests to join existing clubs.</p></div><select value={filter} onChange={(e) => setFilter(e.target.value)}><option>All</option><option>Pending</option><option>Approved</option><option>Rejected</option></select></div>
+        {visibleMemberships.length === 0 ? <div className="admin-empty"><h3>No membership requests</h3><p>Student join requests will appear here.</p></div> : visibleMemberships.map((item) => <article className="request-card membership-request" key={item.id}><div className="request-title-line"><h3>{item.clubName}</h3><span className={`status ${statusClass(item.status)}`}>{item.status}</span></div><p>{item.studentName} · {item.username}</p><p className="request-description">Submitted {item.submittedAt}</p><div className="status-buttons"><button className="status-button status-approved" onClick={() => updateMembership(item, "Approved")}>Approve</button><button className="status-button status-rejected" onClick={() => updateMembership(item, "Rejected")}>Reject</button></div></article>)}
+      </section>}
       <section className="mail-log">
         <h2>Email activity</h2>
         {mailLog.length === 0 ? (

@@ -5,11 +5,13 @@ import { ADMIN_EMAIL, ALLOWED_DOMAIN } from "../config";
 import { isCollegeEmail, sendMail } from "../utils/email";
 import { readList, writeList } from "../utils/storage";
 import { statusClass } from "../utils/status";
+import { useAppContext } from "../context/AppContext";
 
 const REQUESTS_KEY = "campusxClubRequests";
 
-function CreateClub({ user }) {
+function CreateClub() {
   const navigate = useNavigate();
+  const { user } = useAppContext();
 
   const [form, setForm] = useState({
     name: "",
@@ -20,10 +22,14 @@ function CreateClub({ user }) {
     founderEmail: "",
     contact: "",
   });
+
   const [error, setError] = useState("");
   const [submittedClub, setSubmittedClub] = useState(null);
+
   const [myRequests, setMyRequests] = useState(() =>
-    readList(REQUESTS_KEY).filter((item) => item.username === user.username)
+    readList(REQUESTS_KEY).filter(
+      (item) => item.username === user.username
+    )
   );
 
   function change(e) {
@@ -52,6 +58,7 @@ function CreateClub({ user }) {
 
     const allRequests = readList(REQUESTS_KEY);
     writeList(REQUESTS_KEY, [request, ...allRequests]);
+
     setMyRequests([request, ...myRequests]);
     setSubmittedClub(request);
 
@@ -72,6 +79,7 @@ function CreateClub({ user }) {
     const latest = readList(REQUESTS_KEY).filter(
       (item) => item.username === user.username
     );
+
     setMyRequests(latest);
   }
 
@@ -95,7 +103,10 @@ function CreateClub({ user }) {
             the progress below.
           </p>
           <StatusTracker status={latestSubmitted.status} />
-          <button className="primary-button" onClick={() => setSubmittedClub(null)}>
+          <button
+            className="primary-button"
+            onClick={() => setSubmittedClub(null)}
+          >
             Create another club →
           </button>
         </section>
@@ -134,7 +145,11 @@ function CreateClub({ user }) {
 
             <label>
               Category *
-              <select name="category" value={form.category} onChange={change}>
+              <select
+                name="category"
+                value={form.category}
+                onChange={change}
+              >
                 <option>Coding & Technology</option>
                 <option>Arts & Culture</option>
                 <option>Dance & Music</option>
@@ -196,8 +211,8 @@ function CreateClub({ user }) {
                 required
               />
               <small className="field-note">
-                Only {ALLOWED_DOMAIN} emails are accepted. A copy of this request
-                is mailed to this address.
+                Only {ALLOWED_DOMAIN} emails are accepted. A copy of this
+                request is mailed to this address.
               </small>
             </label>
 
@@ -217,8 +232,10 @@ function CreateClub({ user }) {
             <button className="primary-button form-submit" type="submit">
               Submit for approval <span>→</span>
             </button>
+
             <p className="form-note">
-              Your request will show as <b>Pending</b> until an admin reviews it.
+              Your request will show as <b>Pending</b> until an admin reviews
+              it.
             </p>
           </form>
         </>
