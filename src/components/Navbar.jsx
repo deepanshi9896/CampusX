@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
+import { useAppContext } from "../context/AppContext";
 
-function Navbar({ user, onLogin, onLogout }) {
+function Navbar({ onLogin }) {
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { user, logout } = useAppContext();
+
   const [exploreActive, setExploreActive] = useState(false);
 
   useEffect(() => {
@@ -38,6 +42,11 @@ function Navbar({ user, onLogin, onLogout }) {
     } else {
       navigate("/", { state: { scrollTo: "explore-clubs" } });
     }
+  }
+
+  function handleLogout() {
+    logout();
+    navigate("/");
   }
 
   return (
@@ -91,6 +100,15 @@ function Navbar({ user, onLogin, onLogout }) {
                 <span className="admin-badge">ADMIN</span>
               )}
 
+              {user.role === "user" && (
+                <button
+                  className="nav-cta"
+                  onClick={() => navigate("/dashboard")}
+                >
+                  My dashboard
+                </button>
+              )}
+
               {user.role === "admin" ? (
                 <button
                   className="nav-cta"
@@ -107,7 +125,7 @@ function Navbar({ user, onLogin, onLogout }) {
                 </button>
               )}
 
-              <button className="nav-logout" onClick={onLogout}>
+              <button className="nav-logout" onClick={handleLogout}>
                 Log out
               </button>
             </>

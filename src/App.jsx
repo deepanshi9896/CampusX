@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Routes,
   Route,
@@ -9,18 +9,19 @@ import {
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import Events from "./pages/Events";
 import AuthModal from "./components/AuthModal";
-import CreateClub from "./pages/CreateClub";
-import AdminDashboard from "./pages/AdminDashboard";
+import { useAppContext } from "./context/AppContext";
+
+const Events = lazy(() => import("./pages/Events"));
+const CreateClub = lazy(() => import("./pages/CreateClub"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
 
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [user, setUser] = useState(() =>
-    JSON.parse(localStorage.getItem("campusxUser") || "null")
-  );
+  const { user, login, logout: contextLogout } = useAppContext();
 
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -30,72 +31,68 @@ function App() {
   }, [location.pathname, location.state]);
 
   function handleLogin(account) {
-    setUser(account);
-    localStorage.setItem("campusxUser", JSON.stringify(account));
+    login(account);
     setAuthOpen(false);
 
     navigate(account.role === "admin" ? "/admin" : "/");
   }
 
   function logout() {
-    localStorage.removeItem("campusxUser");
-    setUser(null);
+    contextLogout();
     navigate("/");
   }
 
   return (
     <>
-      <Navbar
-        user={user}
-        onLogin={() => setAuthOpen(true)}
-        onLogout={logout}
-      />
+      <Navbar onLogin={() => setAuthOpen(true)} />
 
       <main style={{ flex: 1 }}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <Home
-                user={user}
-                onLogin={() => setAuthOpen(true)}
-              />
-            }
-          />
-
-          <Route path="/events" element={<Events user={user} />} />
-
-          <Route
-            path="/create-club"
-            element={
-              user?.role === "user" ? (
-                <CreateClub
-                  user={user}
-                  onLogin={() => setAuthOpen(true)}
-                />
-              ) : (
+        <Suspense fallback={<div className="container" style={{ padding: "48px 0" }}>Loading page…</div>}>
+          <Routes>
+            <Route
+              path="/"
+              element={
                 <Home
                   user={user}
                   onLogin={() => setAuthOpen(true)}
                 />
-              )
-            }
-          />
+              }
+            />
 
-          <Route
-            path="/admin"
-            element={
-              user?.role === "admin" ? (
-                <AdminDashboard />
-              ) : (
-                <Home
-                  user={user}
-                  onLogin={() => setAuthOpen(true)}
-                />
-              )
-            }
-          />
-        </Routes>
+            <Route path="/events" element={<Events />} />
+
+            <Route
+              path="/dashboard"
+              element={
+                user?.role === "user" ?
+                  <StudentDashboard user={user} /> :
+                  <Home user={user} onLogin={() => setAuthOpen(true)} />
+              }
+            />
+
+            <Route
+              path="/create-club"
+              element={
+                user?.role === "user" ? (
+                  <CreateClub />
+                ) : (
+                  <Home user={user} onLogin={() => setAuthOpen(true)} />
+                )
+              }
+            />
+
+            <Route
+              path="/admin"
+              element={
+                user?.role === "admin" ? (
+                  <AdminDashboard />
+                ) : (
+                  <Home user={user} onLogin={() => setAuthOpen(true)} />
+                )
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer />

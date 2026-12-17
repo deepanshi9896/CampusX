@@ -1,6 +1,8 @@
 // A single club card. Clicking the card or the button opens the popup
 // modal on the same page (handled by the parent via onSelect) - it does
 // NOT navigate to a new page/route.
+import { memo } from "react";
+
 function ClubCard({ club, onSelect }) {
   return (
     <div className="club-card" role="button" onClick={() => onSelect(club)}>
@@ -37,4 +39,4 @@ function ClubCard({ club, onSelect }) {
   );
 }
 
-export default ClubCard;
+export default memo(ClubCard);
